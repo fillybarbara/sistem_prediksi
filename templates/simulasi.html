@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Prediksi - Sistem Prediksi</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* =========================================
+           STYLE KHUSUS SIMULASI (Override Global)
+           ========================================= */
+        
+        /* 1. Reset Body agar Terang & Ada Sidebar */
+        body {
+            display: flex;
+            flex-direction: row;
+            background-color: #f1f5f9; /* Background Abu Terang */
+            color: #333; /* Teks Hitam */
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 2. Sidebar (Menu Kiri) */
+        .sidebar {
+            width: 260px;
+            background-color: #0f172a; /* Navy Gelap */
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            position: fixed;
+            height: 100%;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar .logo {
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar .menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar .menu li { margin-bottom: 10px; }
+
+        .sidebar .menu li a {
+            text-decoration: none;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .sidebar .menu li a:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        /* 3. Main Content (Area Kanan) */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 30px;
+            width: calc(100% - 260px);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            color: #cbd5e1; /* Sesuai permintaan: Abu Terang */
+            font-weight: 700;
+        }
+
+        .user-info {
+            font-weight: 600;
+            color: #cbd5e1; /* Sesuai permintaan: Abu Terang */
+        }
+
+        /* 4. Style Form Input */
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: left; 
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        /* Input Field Styling */
+        input[type="text"], 
+        input[type="number"], 
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+            box-sizing: border-box;
+            background-color: #f8fafc;
+        }
+
+        input:focus, select:focus {
+            border-color: #3b82f6;
+            outline: none;
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Tombol Prediksi */
+        .btn-login {
+            background-color: #0f172a;
+            color: white;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-login:hover {
+            background-color: #1e293b;
+            transform: translateY(-2px);
+        }
+
+        /* 5. Style Hasil Prediksi */
+        .box-hasil {
+            display: block; 
+            max-width: 600px; 
+            margin: 30px auto 0; 
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s ease-in-out;
+            background: white;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Warna Status */
+        .box-hasil.tepat {
+            background-color: #f0fdf4; 
+            border: 2px solid #22c55e;
+        }
+        .box-hasil.tepat h1 { color: #15803d; }
+        
+        .box-hasil.telat {
+            background-color: #fef2f2; 
+            border: 2px solid #ef4444;
+        }
+        .box-hasil.telat h1 { color: #b91c1c; }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 50px;
+            margin: 15px 0;
+            height: 24px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 50px;
+            
+            /* --- PERBAIKAN POSISI TEXT DI SINI --- */
+            text-align: right;    /* Teks rata kanan */
+            padding-right: 15px;  /* Jarak dari ujung kanan */
+            box-sizing: border-box; /* Agar padding tidak merusak lebar */
+            /* ------------------------------------ */
+            
+            line-height: 24px;
+            color: #000; 
+            font-size: 12px;
+            font-weight: bold;
+            transition: width 1s ease-in-out;
+            width: var(--lebar-bar, 0%); 
+        }
+        
+        .box-hasil.tepat .progress-fill { background-color: #22c55e; }
+        .box-hasil.telat .progress-fill { background-color: #ef4444; }
+
+        /* Analisa Box */
+        .analisa-box {
+            text-align: left; 
+            margin-top: 20px; 
+            padding: 15px; 
+            background: white; 
+            border-radius: 8px; 
+            border-left: 5px solid #ccc;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .box-hasil.tepat .analisa-box { border-left-color: #22c55e; }
+        .box-hasil.telat .analisa-box { border-left-color: #ef4444; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; padding: 15px 10px; }
+            .sidebar h2, .sidebar .menu span { display: none; }
+            .sidebar .menu li a { justify-content: center; }
+            .main-content { margin-left: 70px; width: calc(100% - 70px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i> 
+            <span>SISTEM PREDIKSI</span>
+        </div>
+        <ul class="menu">
+            <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('simulasi') }}" style="background: rgba(255,255,255,0.1); color: white;"><i class="fas fa-robot"></i> <span>Simulasi Prediksi</span></a></li>
+            <li><a href="{{ url_for('prediksi_massal') }}"><i class="fas fa-file-csv"></i> <span>Prediksi Massal</span></a></li>
+            <li><a href="{{ url_for('logout') }}" class="logout"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Simulasi Prediksi Manual</h1>
+            <div class="user-info">Admin <i class="fas fa-user-circle"></i></div>
+        </header>
+
+        <div class="card" style="display: block; max-width: 800px; margin: auto;">
+            <h3 style="border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 25px; color: #334155;">
+                <i class="fas fa-user-edit"></i> Input Data Mahasiswa
+            </h3>
+
+            <form action="/simulasi" method="POST">
+                
+                <div class="form-group">
+                    <label>NIM Mahasiswa (Identitas)</label>
+                    <input type="text" name="nim" placeholder="Contoh: 201015001001" required value="{{ form_data.nim if form_data else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Jenis Kelamin</label>
+                    <select name="jk" required>
+                        <option value="L" {{ 'selected' if form_data and form_data.jk == 'L' else '' }}>Laki-laki (L)</option>
+                        <option value="P" {{ 'selected' if form_data and form_data.jk == 'P' else '' }}>Perempuan (P)</option>
+                    </select>
+                </div>
+
+                <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 25px 0;">
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>IPK Semester 1</label>
+                        <input type="number" step="0.01" min="0" max="4.00" name="ips1" placeholder="0.00 - 4.00" required value="{{ form_data.ips1 if form_data else '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>IPK Semester 2</label>
+                        <input type="number" step="0.01" min="0" max="4.00" name="ips2" placeholder="0.00 - 4.00" required value="{{ form_data.ips2 if form_data else '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>IPK Semester 3</label>
+                        <input type="number" step="0.01" min="0" max="4.00" name="ips3" placeholder="0.00 - 4.00" required value="{{ form_data.ips3 if form_data else '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>IPK Semester 4</label>
+                        <input type="number" step="0.01" min="0" max="4.00" name="ips4" placeholder="0.00 - 4.00" required value="{{ form_data.ips4 if form_data else '' }}">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>Total SKS (Saat ini)</label>
+                        <input type="number" name="sks_total" placeholder="Contoh: 120" required value="{{ form_data.sks_total if form_data else '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Jumlah Makul Mengulang</label>
+                        <input type="number" name="makul_ulang" placeholder="Contoh: 0" required value="{{ form_data.makul_ulang if form_data else '' }}">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" style="margin-top: 25px;">
+                    <i class="fas fa-calculator"></i> PREDIKSI SEKARANG
+                </button>
+            </form>
+        </div>
+
+        {% if hasil %}
+        
+        <div class="box-hasil {{ 'tepat' if hasil.PREDIKSI == 'TEPAT WAKTU' else 'telat' }}">
+            
+            <h3 style="color: #64748b; margin-bottom: 5px;">Hasil Prediksi NIM: {{ hasil.NIM }}</h3>
+            
+            <h1 class="judul-hasil" style="font-size: 36px; margin: 15px 0;">{{ hasil.PREDIKSI }}</h1>
+            
+            <p style="color: #64748b; margin-bottom: 5px;">Tingkat Keyakinan Sistem:</p>
+            
+            <div class="progress-container">
+                <div class="progress-fill" style="--lebar-bar: {{ hasil.PELUANG }}%;">
+                    {{ hasil.PELUANG }}%
+                </div>
+            </div>
+            
+            <div class="analisa-box">
+                <h4 style="margin-bottom: 8px; color: #334155;"><i class="fas fa-info-circle"></i> Analisa Sistem:</h4>
+                <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0;">
+                    {{ hasil.SARAN }}
+                </p>
+            </div>
+
+            <br>
+            <a href="{{ url_for('simulasi') }}" style="text-decoration: underline; color: #64748b; font-size: 14px;">
+                <i class="fas fa-redo"></i> Reset Form
+            </a>
+
+        </div>
+        
+        {% endif %}
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert-error" style="background: #fee2e2; color: #991b1b; padding: 15px; border-radius: 8px; margin: 20px auto; max-width: 800px; border: 1px solid #fecaca;">
+                    <i class="fas fa-exclamation-triangle"></i> {{ messages[0] }}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+    </div>
+
+    <script>
+        if ( window.history.replaceState ) {
+            window.history.replaceState( null, null, window.location.href );
+        }
+    </script>
+
+</body>
+</html>

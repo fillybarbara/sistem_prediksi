@@ -1,0 +1,344 @@
+/* =========================================
+   1. RESET & GLOBAL (TEMA DARK NAVY)
+   ========================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background-color: #0f172a; /* WARNA DARK NAVY */
+    background-image: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: #333;
+    overflow-x: hidden;
+}
+
+/* =========================================
+   2. TOP NAVBAR (NAVIGASI ATAS)
+   ========================================= */
+.top-navbar {
+    width: 100%;
+    height: 80px;
+    display: flex;
+    justify-content: center; /* Ubah ke Center agar konten di tengah */
+    align-items: center;
+    padding: 0 20px; /* Padding kiri kanan sedikit saja */
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+/* --- PERBAIKAN UTAMA ADA DI SINI --- */
+/* Class ini mengatur agar Logo (Kiri) dan Help (Kanan) terpisah */
+.navbar-content {
+    width: 100%;
+    max-width: 1200px; /* Membatasi lebar agar rapi di layar besar */
+    display: flex;     /* PENTING: Membuat logo & tombol sejajar */
+    justify-content: space-between; /* PENTING: Logo kiri, Tombol kanan */
+    align-items: center;
+    height: 100%;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-img {
+    height: 50px;
+    width: auto;
+    object-fit: contain; /* Memastikan logo tidak gepeng/terpotong */
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.univ-name {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 1px;
+    line-height: 1.2;
+}
+
+.system-name {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+/* Styling Tombol Bantuan */
+.help-area .help-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 50px;
+    transition: 0.3s;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.help-area .help-link:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    transform: translateY(-1px);
+    cursor: pointer;
+}
+
+/* =========================================
+   3. LOGIN CARD WRAPPER
+   ========================================= */
+.main-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    padding-top: 80px; /* Jarak dari navbar */
+}
+
+.login-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    position: relative;
+    z-index: 10;
+}
+
+.login-header h3 {
+    color: #0f172a;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.login-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+/* =========================================
+   4. FORM STYLING
+   ========================================= */
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    color: #334155;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+/* Wrapper Input & Icon */
+.input-wrapper {
+    position: relative; 
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    padding-right: 45px;
+    background-color: #f8fafc;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1e293b;
+    transition: 0.3s;
+    outline: none;
+}
+
+.form-group input:focus {
+    background-color: #ffffff;
+    border-color: #0f172a;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+}
+
+/* Toggle Password Icon */
+.toggle-password {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    color: #64748b;
+}
+
+.toggle-password:hover {
+    color: #0f172a;
+}
+
+/* =========================================
+   5. TOMBOL & LINK
+   ========================================= */
+.extra-links {
+    text-align: right;
+    margin-bottom: 20px;
+}
+
+.forgot-pass-link {
+    font-size: 13px;
+    color: #3b82f6;
+    text-decoration: none;
+}
+
+.forgot-pass-link:hover {
+    text-decoration: underline;
+}
+
+.btn-login {
+    width: 100%;
+    padding: 12px;
+    background-color: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-login:hover {
+    background-color: #1e293b;
+    transform: translateY(-2px);
+}
+
+/* Alerts */
+.alert-error {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    border: 1px solid #fecaca;
+    text-align: center;
+}
+
+.alert-success {
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    border: 1px solid #bbf7d0;
+    text-align: left;
+}
+
+/* Footer Login */
+.footer-card {
+    margin-top: 30px;
+    font-size: 12px;
+    color: #1e293b;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 20px;
+}
+
+/* =========================================
+   6. RESPONSIVE (MOBILE)
+   ========================================= */
+@media (max-width: 600px) {
+    .top-navbar {
+        padding: 0 15px; 
+    }
+
+    .navbar-content {
+        width: 100%; /* Full width di HP */
+    }
+    
+    .univ-name {
+        font-size: 14px;
+    }
+    
+    .system-name {
+        font-size: 11px;
+    }
+    
+    .help-link span {
+        display: none;
+    }
+    
+    .help-link {
+        padding: 10px;
+        border-radius: 50%;
+    }
+    
+    .login-card {
+        margin: 20px;
+        padding: 25px;
+    }
+}
+
+/* =========================================
+   7. STYLE KHUSUS HALAMAN BANTUAN
+   ========================================= */
+.bg-help {
+    background-color: #f1f5f9;
+    font-family: 'Poppins', sans-serif;
+    color: #334155;
+    margin: 0;
+    padding: 0;
+    background-image: none; 
+}
+
+.help-container {
+    max-width: 850px;
+    margin: 40px auto;
+    background: white;
+    padding: 50px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.help-header {
+    text-align: center;
+    margin-bottom: 40px;
+    border-bottom: 2px dashed #cbd5e1;
+    padding-bottom: 30px;
+}
+
+.help-header i { color: #0f172a; margin-bottom: 15px; }
+.help-header h1 { font-size: 26px; font-weight: 700; color: #0f172a; margin: 10px 0; }
+.help-header p { color: #64748b; }
+
+.help-section { margin-bottom: 40px; }
+.help-section h3 { font-size: 18px; font-weight: 600; color: #1e293b; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+.help-list { margin-left: 20px; line-height: 1.8; }
+
+.badge-tepat { background-color: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+.badge-telat { background-color: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+
+.table-wrapper { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; margin: 15px 0; }
+.help-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
+.help-table th { background: #0f172a; color: white; padding: 12px; text-align: left; }
+.help-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: #475569; }
+
+.alert-box { background-color: #fff1f2; border-left: 4px solid #e11d48; padding: 15px; font-size: 13px; color: #881337; border-radius: 0 4px 4px 0; }
+.alert-box ul { margin: 5px 0 0 20px; }
+
+.help-footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 2px solid #f1f5f9; }
+.btn-back-login { display: inline-block; background-color: #0f172a; color: white; text-decoration: none; padding: 14px 40px; border-radius: 50px; font-weight: 600; font-size: 15px; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.3); }
+.btn-back-login:hover { background-color: #334155; transform: translateY(-3px); }

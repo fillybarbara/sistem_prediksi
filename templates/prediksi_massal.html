@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediksi Massal - Sistem Prediksi</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* =========================================
+           STYLE KHUSUS HALAMAN INI
+           ========================================= */
+        
+        body {
+            background-color: #f1f5f9;
+            margin: 0;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* --- 1. SIDEBAR (KODE ASLI) --- */
+        .sidebar {
+            width: 260px;
+            position: fixed;
+            height: 100%;
+            left: 0; top: 0;
+            z-index: 100;
+            background-color: #0f172a;
+            color: #fff;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar .logo {
+            padding: 25px 20px;
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            letter-spacing: 1px;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .sidebar .menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar .menu li {
+            width: 100%;
+        }
+
+        .sidebar .menu a {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .menu a i {
+            width: 30px;
+            font-size: 18px;
+        }
+
+        .sidebar .menu a:hover {
+            color: #fff;
+            background-color: rgba(255,255,255,0.05);
+            border-left: 3px solid #3b82f6;
+        }
+
+        /* --- 2. MAIN CONTENT --- */
+        .main-content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- 3. HEADER --- */
+        header {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* --- 4. TABLE STYLES --- */
+        .table-wrapper {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-responsive-custom {
+            overflow: auto; 
+            max-height: 70vh; 
+            width: 100%;
+            position: relative;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            background-color: #2c3e50; 
+            color: white;
+            z-index: 10;
+            padding: 15px;
+            white-space: nowrap; 
+            box-shadow: 0 2px 2px rgba(0,0,0,0.1);
+        }
+
+        tbody tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        .table-responsive-custom::-webkit-scrollbar {
+            width: 10px;
+            height: 10px; 
+        }
+        .table-responsive-custom::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .table-responsive-custom::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 5px;
+            border: 2px solid #f1f1f1;
+        }
+        .table-responsive-custom::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .code-box {
+            background: #eee; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            color: #333; 
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .btn-download {
+            background-color: #22c55e;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 6px rgba(34, 197, 94, 0.2);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-download:hover {
+            background-color: #16a34a;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(34, 197, 94, 0.4);
+        }
+
+        /* --- TAMBAHAN BARU: STATISTIK DASHBOARD --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            text-align: center;
+            border-bottom: 4px solid #ddd;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 900px) {
+            .charts-container { grid-template-columns: 1fr; }
+        }
+
+        .chart-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>SISTEM PREDIKSI
+        </div>
+        <ul class="menu">
+            <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a href="{{ url_for('simulasi') }}"><i class="fas fa-robot"></i> Simulasi Prediksi</a></li>
+            <li>
+                <a href="{{ url_for('prediksi_massal') }}" style="background: rgba(255,255,255,0.1); color: #fff; border-left: 3px solid #3b82f6;">
+                    <i class="fas fa-file-csv"></i> Prediksi Massal
+                </a>
+            </li>
+            <li><a href="{{ url_for('logout') }}" class="logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        
+        <header>
+            <h1 style="margin: 0; font-size: 24px; color: #333;">Prediksi Massal</h1>
+            <div class="user-info" style="font-weight: 600; color: #64748b;">Admin <i class="fas fa-user-circle"></i></div>
+        </header>
+
+        <div style="padding: 30px;">
+
+            {% if not stats %}
+            <div class="container-massal" style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 25px;">
+                <h3 style="margin-top: 0; color: #0f172a;"><i class="fas fa-upload"></i> Upload Data Mahasiswa</h3>
+                
+                <p style="color: #64748b; font-size: 14px; margin-bottom: 20px; line-height: 1.6;">
+                    Format File: <b>.csv</b> atau <b>.xlsx</b><br>
+                    Kolom Wajib: <span class="code-box">NIM, JK, IPK_SMT1, IPK_SMT2, IPK_SMT3, IPK_SMT4, TOTAL_SKS, MENGULANG</span>
+                </p>
+
+                <form action="{{ url_for('prediksi_massal') }}" method="POST" enctype="multipart/form-data">
+                    <div style="border: 2px dashed #3b82f6; background: #eff6ff; padding: 30px; text-align: center; border-radius: 12px; cursor: pointer; transition: 0.3s;" 
+                         onclick="document.getElementById('fileInput').click()"
+                         onmouseover="this.style.background='#dbeafe'" 
+                         onmouseout="this.style.background='#eff6ff'">
+                        
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 40px; color: #3b82f6; margin-bottom: 15px;"></i>
+                        <h4 style="margin: 5px 0; color: #1e3a8a;">Klik area ini untuk Upload Excel</h4>
+                        <p style="margin: 0; font-size: 12px; color: #64748b;">Otomatis memproses setelah file dipilih</p>
+                        
+                        <input type="file" name="file" id="fileInput" style="display: none;" accept=".csv, .xlsx" onchange="this.form.submit()">
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div style="padding: 15px; margin-bottom: 20px; border-radius: 8px; font-weight: 500;
+                                    background: {{ '#dcfce7' if category=='success' else '#fee2e2' }}; 
+                                    color: {{ '#166534' if category=='success' else '#991b1b' }}; border: 1px solid {{ '#bbf7d0' if category=='success' else '#fecaca' }};">
+                            {% if category=='success' %}<i class="fas fa-check-circle"></i>{% else %}<i class="fas fa-exclamation-triangle"></i>{% endif %} 
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if stats %}
+            
+            <h3 style="color: #cbd5e1; margin-bottom: 15px; border-left: 5px solid #cbd5e1; padding-left: 10px;">Ringkasan Hasil</h3>
+
+            <div class="stats-grid">
+                <div class="stat-card" style="border-bottom-color: #3b82f6;">
+                    <div style="color: #475569; font-size: 14px;">Total Data</div>
+                    <div class="stat-number">{{ stats.total }}</div>
+                    <div style="font-size: 12px; color: #64748b;">Mahasiswa</div>
+                </div>
+                <div class="stat-card" style="border-bottom-color: #22c55e;">
+                    <div style="color: #475569; font-size: 14px;">Tepat Waktu</div>
+                    <div class="stat-number" style="color: #22c55e;">{{ stats.tepat_count }}</div>
+                    <div style="font-size: 12px; color: #64748b;">{{ stats.tepat_pct }}% dari total</div>
+                </div>
+                <div class="stat-card" style="border-bottom-color: #ef4444;">
+                    <div style="color: #475569; font-size: 14px;">Terlambat</div>
+                    <div class="stat-number" style="color: #ef4444;">{{ stats.telat_count }}</div>
+                    <div style="font-size: 12px; color: #64748b;">{{ stats.telat_pct }}% dari total</div>
+                </div>
+            </div>
+
+            <div class="charts-container">
+                <div class="chart-box">
+                    <h4 style="margin-top: 0; color: #333; text-align: center;">Persentase Kelulusan</h4>
+                    <div style="height: 250px; display: flex; justify-content: center;">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <h4 style="margin-top: 0; color: #333; text-align: center;">Rata-rata IPK: Tepat vs Terlambat</h4>
+                    <div style="height: 250px;">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            {% endif %}
+            {% if hasil %}
+            <div class="table-wrapper">
+                <div style="padding: 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #fff;">
+                    <div style="font-weight: bold; font-size: 16px; color: #0f172a;">
+                        <i class="fas fa-table" style="color: #3b82f6; margin-right: 8px;"></i> 
+                        Detail Prediksi ({{ hasil|length }} Data)
+                    </div>
+                    <a href="{{ url_for('download_hasil') }}" class="btn-download">
+                        <i class="fas fa-file-excel"></i> Download Excel
+                    </a>
+                </div>
+
+                <div class="table-responsive-custom">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 1400px;"> 
+                        <thead>
+                            <tr style="text-align: left;">
+                                <th>NIM</th>
+                                <th>JK</th>
+                                <th>IPK 1</th>
+                                <th>IPK 2</th>
+                                <th>IPK 3</th>
+                                <th>IPK 4</th>
+                                <th>RATA IPK</th>
+                                <th>SKS</th>
+                                <th>ULANG</th>
+                                <th>PREDIKSI</th>
+                                <th>KEYAKINAN</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in hasil %}
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                                <td style="padding: 12px 15px; font-weight: 600; color: #334155;">{{ row.NIM }}</td>
+                                <td style="padding: 12px 15px;">{{ row.JK }}</td>
+                                <td style="padding: 12px 15px;">{{ row.IPK_SMT1 }}</td>
+                                <td style="padding: 12px 15px;">{{ row.IPK_SMT2 }}</td>
+                                <td style="padding: 12px 15px;">{{ row.IPK_SMT3 }}</td>
+                                <td style="padding: 12px 15px;">{{ row.IPK_SMT4 }}</td>
+                                <td style="padding: 12px 15px; font-weight: bold; color: #3b82f6;">{{ row.IPK_RATA }}</td>
+                                <td style="padding: 12px 15px;">{{ row.TOTAL_SKS }}</td>
+                                <td style="padding: 12px 15px;">{{ row.MENGULANG }}</td>
+                                <td style="padding: 12px 15px;">
+                                    <span style="padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; color: white; 
+                                          background-color: {{ '#22c55e' if row.PREDIKSI == 'TEPAT WAKTU' else '#ef4444' }};">
+                                        {{ row.PREDIKSI }}
+                                    </span>
+                                </td>
+                                <td style="padding: 12px 15px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <div style="flex-grow: 1; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; width: 60px;">
+                                            <div style="height: 100%; width: {{ row.PERSEN }}%; 
+                                                 background-color: {{ '#22c55e' if row.PREDIKSI == 'TEPAT WAKTU' else '#ef4444' }};"></div>
+                                        </div>
+                                        <span style="font-size: 11px; font-weight: bold; color: #64748b;">{{ row.PERSEN }}%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+        </div> 
+    </div>
+
+    <script>
+        // Mencegah Confirm Form Resubmission
+        if ( window.history.replaceState ) {
+            window.history.replaceState( null, null, window.location.href );
+        }
+
+        /* {% if hasil %} */
+        try {
+            var perfEntries = performance.getEntriesByType("navigation");
+            if (perfEntries.length > 0 && perfEntries[0].type === "reload") {
+                window.location.href = "{{ url_for('prediksi_massal') }}";
+            }
+        } catch(e) { 
+            console.log("Browser navigation API not supported"); 
+        }
+        /* {% endif %} */
+
+        // ===========================================
+        // SCRIPT CHART.JS (Hanya jalan jika ada stats)
+        // ===========================================
+        /* {% if stats %} */
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            // 1. PIE CHART (Persentase)
+            const ctxPie = document.getElementById('pieChart').getContext('2d');
+            new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tepat Waktu', 'Terlambat'],
+                    datasets: [{
+                        data: [{{ stats.tepat_count }}, {{ stats.telat_count }}],
+                        backgroundColor: ['#22c55e', '#ef4444'], // Hijau & Merah
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            // 2. BAR CHART (Perbandingan IPK)
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Tepat Waktu', 'Terlambat'],
+                    datasets: [{
+                        label: 'Rata-rata IPK',
+                        data: [{{ stats.avg_ipk_tepat }}, {{ stats.avg_ipk_telat }}],
+                        backgroundColor: ['#22c55e', '#ef4444'],
+                        borderColor: ['#16a34a', '#dc2626'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 4.0 // Skala IPK max 4
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false } // Hilangkan legend karena label bawah sudah jelas
+                    }
+                }
+            });
+        });
+        /* {% endif %} */
+    </script>
+</body>
+</html>

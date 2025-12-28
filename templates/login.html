@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistem Prediksi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="top-navbar">
+        <div class="container navbar-content">
+            <div class="logo-area">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo-img" onerror="this.style.display='none'">
+                <div class="logo-text">
+                    <span class="univ-name">UNIVERSITAS SAINS AL QURAN</span>
+                    <span class="system-name">Teknik Informatika</span>
+                </div>
+            </div>
+            
+            <div class="help-area">
+                <a href="{{ url_for('bantuan') }}" class="help-link" title="Bantuan Sistem">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <span>Bantuan</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <h3>SISTEM PREDIKSI KELULUSAN</h3>
+                <p>Silakan login untuk memulai sesi</p>
+            </div>
+
+            {% with messages = get_flashed_messages(category_filter=["error"]) %}
+                {% if messages %}
+                    <div class="alert-error">
+                        {% for message in messages %}
+                            <p>{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('login') }}" method="POST">
+                <div class="form-group">
+                    <label>Username</label>
+                    <div class="input-wrapper">
+                        <input type="text" name="username" placeholder="Masukan Username" required autocomplete="off">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" name="password" id="passwordInput" placeholder="Masukkan password" required>
+                        <span class="toggle-password" onclick="togglePasswordVisibility()">
+                            <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="extra-links">
+                    <a href="{{ url_for('lupa_password') }}" class="forgot-pass-link">Lupa Password?</a>
+                </div>
+                
+                <button type="submit" class="btn-login">LOGIN</button>
+            </form>
+
+            <div class="footer-card">
+                &copy; 2025 Teknik Informatika - UNSIQ
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePasswordVisibility() {
+            var passwordInput = document.getElementById("passwordInput");
+            var eyeIcon = document.getElementById("eyeIcon");
+            
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                eyeIcon.setAttribute("stroke", "#0f172a"); // Warna gelap saat terlihat
+            } else {
+                passwordInput.type = "password";
+                eyeIcon.setAttribute("stroke", "#94a3b8"); // Warna abu saat tersembunyi
+            }
+        }
+    </script>
+
+</body>
+</html>

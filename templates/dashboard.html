@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistem Prediksi</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* =========================================
+           STYLE KHUSUS DASHBOARD (Override Global)
+           ========================================= */
+        
+        /* 1. Reset Body khusus Dashboard agar tidak gelap gulita */
+        body {
+            display: flex; /* Mengatur layout menjadi bersebelahan (Sidebar - Konten) */
+            flex-direction: row; 
+            background-color: #f1f5f9; /* Warna abu-abu terang untuk background utama */
+            color: #333; /* Warna teks kembali hitam */
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 2. Sidebar (Menu Kiri) */
+        .sidebar {
+            width: 260px;
+            background-color: #0f172a; /* Tetap Dark Navy agar senada dengan Login */
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            position: fixed; /* Agar sidebar diam saat discroll */
+            height: 100%;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar .logo {
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar .menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar .menu li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar .menu li a {
+            text-decoration: none;
+            color: #cbd5e1; /* Warna teks menu agak abu */
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .sidebar .menu li a:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        /* Tombol Logout Merah */
+        .sidebar .logout {
+            margin-top: auto; /* Dorong ke paling bawah */
+            color: #f87171 !important;
+        }
+        .sidebar .logout:hover {
+            background-color: rgba(248, 113, 113, 0.1) !important;
+        }
+
+        /* 3. Main Content (Sebelah Kanan) */
+        .main-content {
+            margin-left: 260px; /* Memberi jarak selebar sidebar */
+            flex: 1;
+            padding: 30px;
+            width: calc(100% - 260px);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            color: #cbd5e1;
+            font-weight: 700;
+        }
+
+        .user-info {
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        /* 4. Cards (Kotak Statistik Atas) */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 Kolom */
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card .icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .card.blue .icon { background: #e0f2fe; color: #0284c7; }
+        .card.green .icon { background: #dcfce7; color: #166534; }
+        .card.red .icon { background: #fee2e2; color: #991b1b; }
+
+        .card .info h3 { font-size: 14px; color: #64748b; margin-bottom: 5px; }
+        .card .info p { font-size: 20px; font-weight: bold; color: #0f172a; }
+
+        /* 5. Grid Bawah (Welcome & Chart) - KODE ASLI KAMU */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+        }
+
+        .welcome-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .chart-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-cta {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #0f172a; /* Update jadi Navy */
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: 0.3s;
+            width: fit-content;
+        }
+        .btn-cta:hover {
+            background-color: #1e293b;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive Mobile */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px; /* Sidebar mengecil */
+                padding: 15px 10px;
+            }
+            .sidebar h2, .sidebar .menu span { display: none; } /* Sembunyikan teks */
+            .sidebar .menu li a { justify-content: center; }
+            
+            .main-content { margin-left: 70px; width: calc(100% - 70px); }
+            
+            .cards-container { grid-template-columns: 1fr; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i> 
+            <span>SISTEM PREDIKSI</span> </div>
+        <ul class="menu">
+            <li><a href="{{ url_for('dashboard') }}" style="background: rgba(255,255,255,0.1); color: white;"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('simulasi') }}"><i class="fas fa-robot"></i> <span>Simulasi Prediksi</span></a></li>
+            <li><a href="{{ url_for('prediksi_massal') }}"><i class="fas fa-file-csv"></i> <span>Prediksi Massal</span></a></li>
+            <li><a href="{{ url_for('logout') }}" class="logout"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Dashboard Statistik</h1>
+            <div class="user-info">Admin <i class="fas fa-user-circle"></i></div>
+        </header>
+
+        <div class="cards-container">
+            <div class="card blue">
+                <div class="icon"><i class="fas fa-users"></i></div>
+                <div class="info">
+                    <h3>Total Data</h3>
+                    <p>{{ data.total }} Mahasiswa</p>
+                </div>
+            </div>
+
+            <div class="card green">
+                <div class="icon"><i class="fas fa-check-circle"></i></div>
+                <div class="info">
+                    <h3>Tepat Waktu</h3>
+                    <p>{{ data.tepat }} Mahasiswa</p>
+                    <small>({{ data.persen_tepat }}%)</small>
+                </div>
+            </div>
+
+            <div class="card red">
+                <div class="icon"><i class="fas fa-exclamation-circle"></i></div>
+                <div class="info">
+                    <h3>Terlambat</h3>
+                    <p>{{ data.terlambat }} Mahasiswa</p>
+                    <small>Risiko Tinggi</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="welcome-section">
+                <h3 style="color: #0f172a; margin-bottom: 10px;">
+                    Selamat Datang di Sistem Prediksi Kelulusan
+                </h3>
+                <p style="color: #64748b; line-height: 1.6;">
+                    Sistem ini menggunakan algoritma <b>Random Forest Classifier</b> yang dilatih secara otomatis (<i>Real-time Training</i>) menggunakan data historis mahasiswa Teknik Informatika UNSIQ tahun 2016-2020.
+                </p>
+                <p style="color: #64748b; margin-top: 10px;">
+                    Gunakan menu <b>Simulasi</b> untuk memprediksi kelulusan mahasiswa baru berdasarkan IPK Semester 1-4.
+                </p>
+                <a href="{{ url_for('simulasi') }}" class="btn-cta">
+                    <i class="fas fa-rocket"></i> Mulai Prediksi Baru
+                </a>
+            </div>
+
+            <div class="chart-section">
+                <h4 style="margin-bottom: 15px; color: #555;">Komposisi Kelulusan Alumni</h4>
+                <div style="width: 100%; height: 250px; position: relative;">
+                    <canvas id="kelulusanChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dataTepat = Number("{{ data.tepat }}");
+        const dataTelat = Number("{{ data.terlambat }}");
+
+        const ctx = document.getElementById('kelulusanChart').getContext('2d');
+        const kelulusanChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Tepat Waktu', 'Terlambat'],
+                datasets: [{
+                    data: [dataTepat, dataTelat],
+                    backgroundColor: ['#4caf50', '#ef5350'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { usePointStyle: true, padding: 20 }
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

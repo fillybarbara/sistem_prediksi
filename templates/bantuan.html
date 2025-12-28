@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bantuan & Panduan Sistem</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* =========================================
+           STYLE KHUSUS HALAMAN BANTUAN
+           ========================================= */
+        
+        body {
+            /* Mengubah background agar tidak polos (putih) */
+            /* Menggunakan warna abu-abu kebiruan halus (#f1f5f9) sama dengan dashboard */
+            background-color: #f1f5f9; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            color: #334155;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Agar tidak selalu di tengah vertikal jika konten panjang */
+        }
+
+        .help-container {
+            background: #ffffff; /* Warna kartu putih */
+            width: 100%;
+            max-width: 900px;
+            padding: 40px;
+            border-radius: 12px;
+            /* Memberikan bayangan halus agar kontras dengan background body */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin: auto;
+        }
+
+        .help-header {
+            text-align: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .help-header i {
+            color: #3b82f6; /* Warna biru utama icon */
+            margin-bottom: 15px;
+        }
+
+        .help-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 24px;
+            color: #1e293b;
+        }
+
+        .help-header p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .help-section {
+            margin-bottom: 35px;
+        }
+
+        .help-section h3 {
+            color: #0f172a;
+            border-left: 4px solid #3b82f6;
+            padding-left: 12px;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        /* Styling List Badge */
+        .help-list {
+            list-style: none;
+            padding: 0;
+        }
+        .help-list li {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge-tepat {
+            background: #dcfce7; color: #166534; 
+            padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.85em;
+        }
+        .badge-telat {
+            background: #fee2e2; color: #991b1b; 
+            padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.85em;
+        }
+
+        /* Styling Table */
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .help-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .help-table th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .help-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+        }
+
+        /* Alert Box */
+        .alert-box {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #1e3a8a;
+        }
+        .alert-box ul {
+            margin: 5px 0 0 20px;
+            padding: 0;
+        }
+
+        /* Footer Button */
+        .help-footer {
+            margin-top: 40px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .btn-back-login {
+            display: inline-block;
+            background-color: #334155;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .btn-back-login:hover {
+            background-color: #1e293b;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="help-container">
+        <div class="help-header">
+            <i class="fas fa-book-reader fa-3x"></i>
+            <h1>PANDUAN SISTEM PREDIKSI</h1>
+            <p>Petunjuk penggunaan fitur simulasi dan format upload data.</p>
+        </div>
+
+        <div class="help-section">
+            <h3><i class="fas fa-info-circle"></i> Cara Kerja Sistem</h3>
+            <p>Sistem ini menggunakan algoritma <em>Random Forest</em> untuk memprediksi potensi kelulusan mahasiswa berdasarkan nilai semester awal (1-4). Hasil prediksi dibagi menjadi dua:</p>
+            <ul class="help-list">
+                <li><span class="badge-tepat">TEPAT WAKTU</span> : Diprediksi lulus <= 4 Tahun (8 Semester).</li>
+                <li><span class="badge-telat">TERLAMBAT</span> : Berisiko lulus > 4 Tahun.</li>
+            </ul>
+        </div>
+
+        <div class="help-section">
+            <h3><i class="fas fa-file-excel"></i> Format Upload Data (Excel/CSV)</h3>
+            <p>Fitur <strong>Prediksi Massal</strong> membutuhkan file Excel dengan susunan kolom (Header) yang <strong>WAJIB</strong> sama persis seperti contoh di bawah ini:</p>
+            
+            <div class="table-wrapper">
+                <table class="help-table">
+                    <thead>
+                        <tr>
+                            <th>NIM</th>
+                            <th>NAMA</th>
+                            <th>JK</th>
+                            <th>IPK_SMT1</th>
+                            <th>IPK_SMT2</th>
+                            <th>IPK_SMT3</th>
+                            <th>IPK_SMT4</th>
+                            <th>TOTAL_SKS</th>
+                            <th>MENGULANG</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>101..</td>
+                            <td>Budi</td>
+                            <td>L</td>
+                            <td>3.50</td>
+                            <td>3.40</td>
+                            <td>3.20</td>
+                            <td>3.60</td>
+                            <td>80</td>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <td>102..</td>
+                            <td>Siti</td>
+                            <td>P</td>
+                            <td>2.90</td>
+                            <td>3.00</td>
+                            <td>2.80</td>
+                            <td>3.10</td>
+                            <td>75</td>
+                            <td>2</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="alert-box">
+                <p><strong>Catatan Penting:</strong></p>
+                <ul>
+                    <li>Gunakan tanda <strong>titik (.)</strong> untuk nilai desimal (Contoh: 3.50).</li>
+                    <li>Kolom <strong>JK</strong> diisi 'L' atau 'P'.</li>
+                    <li>Kolom <strong>MENGULANG</strong> diisi jumlah mata kuliah yang tidak lulus (D/E). Isi 0 jika lulus semua.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="help-footer">
+            <a href="{{ url_for('login') }}" class="btn-back-login">
+                <i class="fas fa-arrow-left"></i> KEMBALI KE LOGIN
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>
